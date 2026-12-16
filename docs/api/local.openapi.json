@@ -1,0 +1,189 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tasks Planner · API local privada",
+    "version": "0.5.0"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8765"
+    }
+  ],
+  "security": [
+    {
+      "deviceBearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "deviceBearer": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    }
+  },
+  "paths": {
+    "/api/state": {
+      "get": {
+        "summary": "Leer estado y revisión SQLite",
+        "tags": [
+          "Local"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        }
+      },
+      "post": {
+        "summary": "Guardar estado con revisión esperada",
+        "tags": [
+          "Local"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "revision",
+                  "state"
+                ],
+                "properties": {
+                  "revision": {
+                    "type": "integer"
+                  },
+                  "state": {
+                    "type": "object"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/materials": {
+      "get": {
+        "summary": "Enumerar biblioteca local autenticada",
+        "tags": [
+          "Local"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        }
+      }
+    },
+    "/api/material": {
+      "post": {
+        "summary": "Leer material validando la ruta",
+        "tags": [
+          "Local"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "path"
+                ],
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

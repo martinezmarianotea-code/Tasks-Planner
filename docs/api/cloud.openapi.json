@@ -1,0 +1,1294 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Tasks Planner · API nube",
+    "version": "0.5.0",
+    "description": "Contrato documental. Supabase Auth + REST/RPC. Sin tokens ni cuentas personales. RLS y permisos del servidor prevalecen."
+  },
+  "servers": [
+    {
+      "url": "https://istnwjlbodcdjdeslebp.supabase.co"
+    }
+  ],
+  "security": [
+    {
+      "publishableKey": [],
+      "sessionBearer": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "publishableKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "apikey"
+      },
+      "sessionBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    },
+    "schemas": {
+      "PlannerState": {
+        "type": "object",
+        "required": [
+          "tasks",
+          "projects",
+          "logs",
+          "settings"
+        ],
+        "properties": {
+          "tasks": {
+            "type": "array"
+          },
+          "projects": {
+            "type": "array"
+          },
+          "logs": {
+            "type": "array"
+          },
+          "settings": {
+            "type": "object"
+          },
+          "events": {
+            "type": "array"
+          },
+          "notes": {
+            "type": "array"
+          },
+          "reminderStatus": {
+            "type": "object"
+          },
+          "schemaVersion": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/auth/v1/signup": {
+      "post": {
+        "summary": "Crear cuenta",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "data": {
+                    "type": "object",
+                    "properties": {
+                      "display_name": {
+                        "type": "string",
+                        "maxLength": 80
+                      }
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ]
+      }
+    },
+    "/auth/v1/token": {
+      "post": {
+        "summary": "Iniciar o renovar sesión",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "refresh_token": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "grant_type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "password",
+                "refresh_token"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/auth/v1/recover": {
+      "post": {
+        "summary": "Solicitar enlace de recuperación",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ]
+      }
+    },
+    "/auth/v1/logout": {
+      "post": {
+        "summary": "Cerrar sesiones",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "local",
+                "global",
+                "others"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/auth/v1/user": {
+      "get": {
+        "summary": "Consultar identidad y cambio pendiente",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        }
+      },
+      "put": {
+        "summary": "Actualizar perfil, contraseña o solicitar cambio de correo",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "data": {
+                    "type": "object"
+                  },
+                  "password": {
+                    "type": "string"
+                  },
+                  "current_password": {
+                    "type": "string"
+                  },
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/auth/v1/verify": {
+      "get": {
+        "summary": "Consumir enlace de correo y redirigir a la app",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "security": []
+      },
+      "post": {
+        "summary": "Verificar OTP/hash de un correo",
+        "tags": [
+          "Auth"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token_hash": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
+    },
+    "/rest/v1/rpc/planner_role": {
+      "post": {
+        "summary": "planner_role",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "member",
+          "support",
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_service_status": {
+      "post": {
+        "summary": "Estado público de mantenimiento, sin datos de cuentas.",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "public"
+        ],
+        "security": [
+          {
+            "publishableKey": []
+          }
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_create_ticket": {
+      "post": {
+        "summary": "planner_create_ticket",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "ticket_subject": {
+                    "type": "string"
+                  },
+                  "ticket_category": {
+                    "type": "string"
+                  },
+                  "message_body": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "ticket_subject",
+                  "ticket_category",
+                  "message_body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "member",
+          "support",
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_reply_ticket": {
+      "post": {
+        "summary": "planner_reply_ticket",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "message_body": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "message_body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ticket-owner",
+          "support",
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_update_ticket": {
+      "post": {
+        "summary": "planner_update_ticket",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "request_id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "new_status": {
+                    "type": "string"
+                  },
+                  "new_priority": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "assign_to_me": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "request_id",
+                  "new_status"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "ticket-owner",
+          "support",
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_admin_overview": {
+      "post": {
+        "summary": "planner_admin_overview",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_admin_accounts": {
+      "post": {
+        "summary": "planner_admin_accounts",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "search_text": {
+                    "type": "string"
+                  },
+                  "page_offset": {
+                    "type": "integer"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_assign_role": {
+      "post": {
+        "summary": "Sin autoascenso ni degradación propia; owner protegido. Admin asigna member/support; owner también admin.",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "target_user": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "new_role": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "target_user",
+                  "new_role"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_set_maintenance": {
+      "post": {
+        "summary": "planner_set_maintenance",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "enabled": {
+                    "type": "boolean"
+                  },
+                  "public_message": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "enabled"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_admin_audit": {
+      "post": {
+        "summary": "planner_admin_audit",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "page_offset": {
+                    "type": "integer"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/rpc/planner_delete_own_account": {
+      "post": {
+        "summary": "Solo el titular, confirmación ELIMINAR y autenticación de contraseña reciente comprobada en servidor.",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirmation": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "confirmation"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "member",
+          "support",
+          "admin"
+        ]
+      }
+    },
+    "/rest/v1/rpc/save_planner_state": {
+      "post": {
+        "summary": "Guarda solo el plan del titular con revisión optimista. Clientes sin escritura directa a planner_states.",
+        "tags": [
+          "RPC"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expected_revision": {
+                    "type": "integer"
+                  },
+                  "new_body": {
+                    "$ref": "#/components/schemas/PlannerState"
+                  }
+                },
+                "required": [
+                  "expected_revision",
+                  "new_body"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "x-roles": [
+          "member",
+          "support",
+          "admin",
+          "owner"
+        ]
+      }
+    },
+    "/rest/v1/planner_states": {
+      "get": {
+        "summary": "Consultar planner_states según RLS",
+        "tags": [
+          "Datos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "x-roles": [
+          "authenticated"
+        ]
+      }
+    },
+    "/rest/v1/support_tickets": {
+      "get": {
+        "summary": "Consultar support_tickets según RLS",
+        "tags": [
+          "Datos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "x-roles": [
+          "authenticated"
+        ]
+      }
+    },
+    "/rest/v1/support_messages": {
+      "get": {
+        "summary": "Consultar support_messages según RLS",
+        "tags": [
+          "Datos"
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación completada"
+          },
+          "400": {
+            "description": "Entrada inválida"
+          },
+          "401": {
+            "description": "Sesión ausente o inválida"
+          },
+          "403": {
+            "description": "Permiso insuficiente"
+          },
+          "409": {
+            "description": "Conflicto de revisión"
+          },
+          "429": {
+            "description": "Límite de solicitudes"
+          },
+          "503": {
+            "description": "Mantenimiento o servicio no disponible"
+          }
+        },
+        "x-roles": [
+          "authenticated"
+        ]
+      }
+    },
+    "/storage/v1/object/public/app-releases/{file}": {
+      "get": {
+        "summary": "Descargar APK público firmado",
+        "tags": [
+          "Distribución"
+        ],
+        "security": [],
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "APK"
+          },
+          "404": {
+            "description": "Artefacto no encontrado"
+          }
+        }
+      }
+    }
+  }
+}

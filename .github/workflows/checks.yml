@@ -1,0 +1,45 @@
+name: Product checks
+'on':
+  # Automatic runs disabled at the owner's request; local checks remain required.
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: npm test
+      - name: Check JavaScript syntax
+        run: |
+          for file in web/*.js scripts/*.mjs; do node --check "$file"; done
+      - name: Build with public fixture configuration
+        run: npm run build
+        env:
+          SUPABASE_URL: https://fixture.supabase.co
+          SUPABASE_PUBLISHABLE_KEY: sb_publishable_fixture_for_ci_only
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Isolated browser checks
+        run: |
+          PLANNER_LOCAL_ASSETS=1 python tests/auth_ui_check.py
+          PLANNER_LOCAL_ASSETS=1 python tests/responsive_check.py
+          python tests/appearance_check.py
+          python tests/calendar_ui_check.py
+          python tests/session_ui_check.py
+          python tests/operations_ui_check.py
+          python tests/local_materials_check.py
+      - name: Database permissions in disposable PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql
+          export PATH="/usr/lib/postgresql/18/bin:/usr/lib/postgresql/17/bin:/usr/lib/postgresql/16/bin:/usr/lib/postgresql/15/bin:$PATH"
+          python tests/operations_sql_check.py
+      - name: Public source export
+        run: python scripts/export-public-source.py

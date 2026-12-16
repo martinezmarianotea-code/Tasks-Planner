@@ -1,0 +1,7 @@
+package com.tasksplanner.app;
+import android.app.*;import android.os.*;import android.media.*;import android.widget.*;
+public class AlarmActivity extends Activity{
+ Ringtone sound;
+ @Override public void onCreate(Bundle b){super.onCreate(b);setShowWhenLocked(true);setTurnScreenOn(true);LinearLayout box=new LinearLayout(this);box.setOrientation(1);box.setPadding(40,100,40,40);TextView title=new TextView(this);title.setText("Un nuevo día te espera ☀");title.setTextSize(28);box.addView(title);Button snooze=new Button(this);snooze.setText("Posponer 5 minutos");snooze.setOnClickListener(v->{AlarmReceiver.schedule(this,System.currentTimeMillis()+300000);finish();});box.addView(snooze);Button done=new Button(this);done.setText("Ya me levanté");done.setOnClickListener(v->{startActivity(new android.content.Intent(this,MainActivity.class));finish();});box.addView(done);TextView note=new TextView(this);note.setText("Confirma también tu despertar en el registro de sueño de la aplicación.");box.addView(note);setContentView(box);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).cancel(1);sound=RingtoneManager.getRingtone(this,RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM));if(sound!=null){sound.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());if(Build.VERSION.SDK_INT>=28)sound.setLooping(true);sound.play();}}
+ @Override public void onDestroy(){if(sound!=null)sound.stop();super.onDestroy();}
+}

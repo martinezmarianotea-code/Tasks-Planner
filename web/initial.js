@@ -1,0 +1,1 @@
+export default {"projects": [{"id": "personal", "name": "Personal", "color": "#5145cd", "active": true}], "tasks": [], "logs": [], "settings": {"start": "08:00", "end": "22:00", "focus": 40, "rest": 10, "sleepDelay": 10, "sleepHours": 8, "notice": 10, "repeat": 5}, "timer": null, "away": null, "sleep": null, "events": [], "notes": [], "reminderStatus": {}, "schemaVersion": 2};

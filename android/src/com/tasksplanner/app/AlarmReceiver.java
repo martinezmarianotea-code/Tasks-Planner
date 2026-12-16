@@ -1,0 +1,9 @@
+package com.tasksplanner.app;
+import android.app.*;
+import android.content.*;
+import android.media.*;
+import android.os.Build;
+public class AlarmReceiver extends BroadcastReceiver{
+ static void schedule(Context c,long at){c.getSharedPreferences("alarm",0).edit().putLong("at",at).apply();AlarmManager am=(AlarmManager)c.getSystemService(Context.ALARM_SERVICE);PendingIntent fire=PendingIntent.getBroadcast(c,1,new Intent(c,AlarmReceiver.class),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);PendingIntent show=PendingIntent.getActivity(c,2,new Intent(c,MainActivity.class),PendingIntent.FLAG_IMMUTABLE|PendingIntent.FLAG_UPDATE_CURRENT);am.setAlarmClock(new AlarmManager.AlarmClockInfo(at,show),fire);}
+ @Override public void onReceive(Context c,Intent intent){if(Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())){long at=c.getSharedPreferences("alarm",0).getLong("at",0);if(at>System.currentTimeMillis())try{schedule(c,at);}catch(SecurityException e){}return;}c.getSharedPreferences("alarm",0).edit().remove("at").apply();NotificationManager nm=(NotificationManager)c.getSystemService(Context.NOTIFICATION_SERVICE);NotificationChannel ch=new NotificationChannel("wake","Despertador",NotificationManager.IMPORTANCE_HIGH);ch.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM),new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());ch.enableVibration(true);nm.createNotificationChannel(ch);PendingIntent pi=PendingIntent.getActivity(c,3,new Intent(c,AlarmActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);Notification n=new Notification.Builder(c,"wake").setSmallIcon(android.R.drawable.ic_lock_idle_alarm).setContentTitle("Es hora de levantarte").setContentText("Pulsa para abrir el despertador.").setCategory(Notification.CATEGORY_ALARM).setContentIntent(pi).setFullScreenIntent(pi,true).setAutoCancel(true).build();nm.notify(1,n);}
+}

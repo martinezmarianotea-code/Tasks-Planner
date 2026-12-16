@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {plan} from '../web/planner.js';
+const base=()=>({settings:{start:'08:00',end:'12:00',focus:40,rest:10},projects:[{id:'p',active:true},{id:'old',active:false}],tasks:[],logs:[]});
+const task=(id,extra={})=>({id,project:'p',duration:60,priority:2,title:id,...extra});
+test('citas fijas, bloques y descansos no se superponen',()=>{const s=base();s.tasks=[task('cita',{fixed:'09:00',date:'2026-10-30'}),task('estudio',{duration:120})];const p=plan(s,'2026-10-30');for(let i=1;i<p.sessions.length;i++)assert.ok(p.sessions[i].start>=p.sessions[i-1].end);assert.equal(p.pending.length,0);assert.ok(p.sessions.some(t=>t.break));});
+test('proyectos pausados, tareas completadas y omitidas no se agendan',()=>{const s=base();s.tasks=[task('viejo',{project:'old'}),task('hecho',{done:true}),task('omitido',{skip:'2026-10-30'})];assert.deepEqual(plan(s,'2026-10-30').sessions,[])});
+test('las prioridades altas ocupan primero los espacios',()=>{const s=base();s.tasks=[task('baja',{priority:1}),task('alta',{priority:3})];assert.equal(plan(s,'2026-10-30').sessions[0].id,'alta')});
+test('un día lleno conserva el trabajo que no cabe',()=>{const s=base();s.settings.end='09:00';s.tasks=[task('largo',{duration:180})];assert.ok(plan(s,'2026-10-30').pending[0].remaining>0)});
+test('avance diario se descuenta solo del día correspondiente',()=>{const s=base();s.tasks=[task('idioma',{daily:true,duration:30})];s.logs=[{task:'idioma',day:'2026-10-29',type:'work',seconds:1800}];assert.equal(plan(s,'2026-10-30').sessions[0].end-plan(s,'2026-10-30').sessions[0].start,30);s.logs.push({task:'idioma',day:'2026-10-30',type:'complete'});assert.equal(plan(s,'2026-10-30').sessions.length,0)});
+test('las citas superpuestas se señalan',()=>{const s=base();s.tasks=[task('a',{fixed:'09:00',date:'2026-10-30'}),task('b',{fixed:'09:30',date:'2026-10-30'})];assert.equal(plan(s,'2026-10-30').conflicts.length,1)});
